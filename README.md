@@ -60,6 +60,24 @@ fundreport compare rules claude-v2  # is Claude reliably better?
 
 There are two prompt versions: `claude-v1` is a one-line instruction, `claude-v2` explains the rules (German number format, copy what is printed, never guess). `fundreport compare claude-v1 claude-v2` shows whether the extra instructions make a measurable difference.
 
+## Results so far
+
+First live run, 28 November 2026, `claude-opus-5-5` with prompt v2, on the 16 synthetic reports:
+
+| Method | Figures right | English table | English letter | German |
+|---|---|---|---|---|
+| Rule-based script | 48 of 128 (38%) | 48 of 48 | 0 of 48 | 0 of 32 |
+| Claude (prompt v2) | 128 of 128 (100%) | 48 of 48 | 48 of 48 | 32 of 32 |
+
+```
+Only rules right: 0   Only claude-v2 right: 80
+Could this difference be luck? ... less than 0.1% (McNemar's exact test, p = 1.65e-24).
+```
+
+Claude also copied the four deliberately wrong numbers as printed instead of silently "fixing" them, so the checks can still flag them.
+
+**What this does and does not show.** It shows that Claude handles different layouts, wording and number formats where a fixed script fails completely. It does not show that Claude is 100% accurate on real reports. These test reports are clean, computer-generated PDFs with one fund each and no distracting numbers. Real reports are much harder: scanned pages, several funds and share classes per document, prior-quarter columns next to current ones, footnotes and restatements. A realistic accuracy figure needs a harder test set, ideally real reports checked by hand. Until then, every extracted number should be reviewed by a person before it is used.
+
 ## How to read the results
 
 **Accuracy** is simply the share of figures read correctly. There are 16 reports with 8 figures each, so 128 figures in total. A figure counts as correct only if it was found and matches the printed number (allowing for rounding).
@@ -123,7 +141,7 @@ Design choices worth knowing:
 
 ## Limitations
 
-- The test set is small (16 reports) and synthetic. Real reports are messier: scanned pages, multiple funds per document, different reporting dates.
+- The test set is small (16 reports), synthetic and easy. A perfect score on it says little about real reports (see Results so far).
 - The 128 figures are not fully independent, since figures from the same report tend to be right or wrong together. The significance test treats them as independent, so its result is somewhat optimistic.
 - The rule-based baseline is deliberately simple.
 
