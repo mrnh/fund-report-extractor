@@ -73,3 +73,31 @@ def test_not_printed_figures_must_come_back_as_not_found():
     honest = Extraction("P1", "x", values={f: 1.0 for f in FIELD_NAMES} | {"dpi": None})
     assert evaluate.correctness([guessed], truth)[("P1", "dpi")] is False
     assert evaluate.correctness([honest], truth)[("P1", "dpi")] is True
+
+
+def test_one_decimal_multiples_allow_for_rounding():
+    # WSIB prints "1.5x"; the amounts give 1.53. That is rounding, not an error.
+    ex = Extraction("W4", "x", values={"paid_in": 186.0, "distributions": 193.1, "nav": 91.7, "tvpi": 1.5})
+    assert not [i for i in validate.check_report(ex) if i.rule == "tvpi_mismatch"]
+    # Suffolk prints "1.57" with two decimals; the amounts give 1.53. That is a real mismatch.
+    ex = Extraction("S2", "x", values={"paid_in": 7.697, "distributions": 11.839, "nav": -0.031, "tvpi": 1.57})
+    assert [i for i in validate.check_report(ex) if i.rule == "tvpi_mismatch"]
+
+
+def test_paid_in_above_commitment_is_a_note_not_a_warning():
+    ex = Extraction("W5", "x", values={"commitment": 700.0, "paid_in": 700.46, "unfunded": 0.0})
+    severities = {i.rule: i.severity for i in validate.check_report(ex)}
+    assert severities["overcalled"] == "note"
+    assert severities["unfunded_mismatch"] == "note"
+
+
+def test_old_database_gets_severity_column(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "old.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE issues (report_id TEXT, extractor TEXT, rule TEXT, message TEXT)")
+    con.commit()
+    con.close()
+    con = store.connect(path)
+    assert "severity" in [r[1] for r in con.execute("PRAGMA table_info(issues)")]

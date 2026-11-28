@@ -29,14 +29,15 @@ The demo runs the whole pipeline with the rule-based reader. Shortened output:
 
 ```
 rules: 48 of 128 figures right (38%)
-  german     layout: 0 of 32
-  narrative  layout: 0 of 48
-  table      layout: 48 of 48
+  german     0 of 32
+  narrative  0 of 48
+  table      48 of 48
 
-R02  tvpi_mismatch      TVPI should be (distributions + NAV) / paid-in = 1.56, report says 1.85
-R14  unfunded_mismatch  Unfunded should be commitment minus paid-in (7.3), report says 9.3
-...
-The test reports contain 4 planted mistakes; the checks flagged 2 of them.
+Warnings: the numbers contradict each other, a person should look (12)
+  R02  tvpi_mismatch    TVPI should be (distributions + NAV) / paid-in = 1.56, report says 1.85
+  R03  nothing_found    No figures found: wrong document, or the extraction failed
+  ...
+The test reports contain 4 planted mistakes; the warnings flagged 2 of them.
 ```
 
 The rule-based reader is perfect on the one layout it was written for and useless on the other two. That is the typical weakness of classic automation, and the reason to try an AI model.
@@ -102,7 +103,37 @@ fundreport --data public checks claude-v2
 
 I also looked for press articles that quote these figures, as an independent cross-check. I found none: newspapers rarely report figures for individual funds from these tables. The answer key therefore relies on the documents alone.
 
-Results: *to be added after the first run.*
+### Results on real reports
+
+First run, 28 November 2026, `claude-opus-5-5` with prompt v2:
+
+| Source | Figures right |
+|---|---|
+| Washington State (English) | 40 of 40 |
+| Oregon (English) | 40 of 40 |
+| Suffolk (English) | 32 of 32 |
+| Zürich Anlagestiftung (German) | 24 of 24 |
+| **Total** | **136 of 136** |
+
+That includes all 29 figures the reports don't print: Claude left every one of them empty instead of guessing or calculating. It picked the right row among near-identical fund names, the current quarter rather than the previous one, and read "-" and "n.m." correctly.
+
+**The checks needed tuning.** On the first real run they raised 31 flags, and most were false alarms:
+
+- Missing figures (for example DPI) are normal, because many reports just don't show them.
+- A fund that called slightly more than the commitment is common in practice (fees, re-invested distributions).
+- "1.5x" in a report can mean anything from 1.45 to 1.55, so a recalculated 1.53 is rounding, not an error.
+
+The checks now separate **warnings** (numbers that contradict each other) from **notes** (worth knowing, usually harmless). On the same data that leaves 4 warnings, and all 4 are real:
+
+| Case | Warning |
+|---|---|
+| S1, S2 (Suffolk) | The printed TVPI does not match the printed amounts (2.60 vs 2.49, 1.57 vs 1.53). |
+| S2 (Suffolk) | The NAV is negative (-0.031). |
+| W4 (Washington State) | Unfunded is 34.0 while commitment minus paid-in is 14.0, probably because of distributions the fund may call again. |
+
+On the synthetic set, the tuned checks still catch all 4 planted mistakes and raise no false alarms.
+
+**How to read this.** Claude's 100% on 17 funds is a strong sign, not proof: the set is small, all PDFs are digital rather than scanned, and every case asks for one clearly named fund. The useful lesson is the second one. The AI part was right first time, while the rule-based checks needed domain knowledge to stop crying wolf. In a real setup, those checks decide what a person has to look at.
 
 ## How to read the results
 
@@ -124,9 +155,11 @@ The statistical method is called [McNemar's test](https://en.wikipedia.org/wiki/
 | Unfunded = commitment minus paid-in | What the fund can still ask for must equal what was promised minus what was already paid. |
 | TVPI = (distributions + NAV) / paid-in | TVPI says how much value the investor has per euro paid in: cash already received plus the current value of what is left. |
 | DPI = distributions / paid-in | DPI says how much cash has actually come back per euro paid in. |
-| Paid-in not above commitment | A fund cannot call more money than the investor promised. |
+| Paid-in not above commitment | Normally a fund cannot call more than was promised. Recorded as a note, because fees and re-invested distributions make it common in practice. |
 | Cumulative figures never fall | Paid-in and distributions are running totals, so they can only go up from one quarter to the next. |
-| Missing figures | Every report should contain all eight figures. |
+| Missing figures | Recorded as a note, because many reports don't print every figure. If nothing at all was found, it is a warning. |
+
+Multiples are compared with the precision they are printed with: a report that says "1.5x" is not contradicted by a calculated 1.53.
 
 A failed check does not tell you who made the mistake, the extractor or the fund manager. It tells you where a person should look, and the stored page number tells them where.
 

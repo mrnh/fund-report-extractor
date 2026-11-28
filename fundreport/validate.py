@@ -19,22 +19,45 @@ class Issue:
     report_id: str
     rule: str
     message: str
+    # "warning": the numbers contradict each other, a person should look.
+    # "note": worth knowing, but common in real reports and usually harmless.
+    severity: str = "warning"
 
 
 def _close(a: float, b: float, tol: float) -> bool:
     return abs(a - b) <= tol + 1e-9
 
 
+def _multiple_tolerance(printed: float) -> float:
+    """Allowed gap for a recalculated multiple, given how precisely it is printed.
+
+    A report that prints "1.5x" (one decimal) may mean anything from 1.45 to
+    1.55, so a recalculated 1.53 is fine. With two decimals ("1.57x") the
+    allowance is much smaller. 0.01 on top absorbs rounding of the amounts.
+    """
+    one_decimal = abs(round(printed, 1) - printed) < 1e-9
+    return (0.05 if one_decimal else 0.005) + 0.01
+
+
 def check_report(ex: Extraction) -> list[Issue]:
     v = ex.values
     issues: list[Issue] = []
 
-    def add(rule: str, message: str) -> None:
-        issues.append(Issue(ex.report_id, rule, message))
+    def add(rule: str, message: str, severity: str = "warning") -> None:
+        issues.append(Issue(ex.report_id, rule, message, severity))
 
     missing = [f for f in FIELD_NAMES if v.get(f) is None]
-    if missing:
-        add("missing_figures", f"Not found: {', '.join(missing)}")
+    if len(missing) == len(FIELD_NAMES):
+        add("nothing_found", "No figures found: wrong document, or the extraction failed")
+    elif missing:
+        # Many reports simply don't print every figure (DPI is often missing).
+        add("missing_figures", f"Not found: {', '.join(missing)}", "note")
+
+    overcalled = None not in (v.get("commitment"), v.get("paid_in")) and v["paid_in"] > v["commitment"] + 0.05
+    if overcalled:
+        # Common in practice: fees outside the commitment, or distributions that
+        # the fund may call again ("recallable") and has re-invested.
+        add("overcalled", f"Paid-in ({v['paid_in']:.1f}) is higher than the commitment ({v['commitment']:.1f})", "note")
 
     if None not in (v.get("commitment"), v.get("paid_in"), v.get("unfunded")):
         expected = v["commitment"] - v["paid_in"]
@@ -42,17 +65,18 @@ def check_report(ex: Extraction) -> list[Issue]:
             add(
                 "unfunded_mismatch",
                 f"Unfunded should be commitment minus paid-in ({expected:.1f}), report says {v['unfunded']:.1f}",
+                # If more than the commitment was called, a different unfunded
+                # amount is expected and explained by the same reasons.
+                "note" if overcalled else "warning",
             )
-    if None not in (v.get("commitment"), v.get("paid_in")) and v["paid_in"] > v["commitment"] + 0.05:
-        add("overcalled", f"Paid-in ({v['paid_in']:.1f}) is higher than the commitment ({v['commitment']:.1f})")
 
     if None not in (v.get("paid_in"), v.get("distributions"), v.get("nav"), v.get("tvpi")) and v["paid_in"] > 0:
         expected = (v["distributions"] + v["nav"]) / v["paid_in"]
-        if not _close(v["tvpi"], expected, 0.02):
+        if not _close(v["tvpi"], expected, _multiple_tolerance(v["tvpi"])):
             add("tvpi_mismatch", f"TVPI should be (distributions + NAV) / paid-in = {expected:.2f}, report says {v['tvpi']:.2f}")
     if None not in (v.get("paid_in"), v.get("distributions"), v.get("dpi")) and v["paid_in"] > 0:
         expected = v["distributions"] / v["paid_in"]
-        if not _close(v["dpi"], expected, 0.02):
+        if not _close(v["dpi"], expected, _multiple_tolerance(v["dpi"])):
             add("dpi_mismatch", f"DPI should be distributions / paid-in = {expected:.2f}, report says {v['dpi']:.2f}")
 
     if v.get("nav") is not None and v["nav"] < 0:

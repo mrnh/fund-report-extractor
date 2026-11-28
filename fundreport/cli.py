@@ -66,19 +66,27 @@ def cmd_extract(args) -> None:
     issues = validate.check_all(results)
     con = store.connect(db_path)
     store.save(con, args.extractor, results, issues)
-    print(f"\nSaved to {db_path}. {len(issues)} check(s) failed; see `fundreport checks {args.extractor}`.")
+    n_warn = sum(i.severity == "warning" for i in issues)
+    print(f"\nSaved to {db_path}. {n_warn} warning(s), {len(issues) - n_warn} note(s); see `fundreport checks {args.extractor}`.")
 
 
 def cmd_checks(args) -> None:
     truth = _load_truth(args.data)
     extractions = _load_extractions(args.data, args.extractor)
     issues = validate.check_all(extractions)
-    if not issues:
-        print("All checks passed.")
-    for i in issues:
-        print(f"{i.report_id}  {i.rule:20}  {i.message}")
-    caught, planted = evaluate.planted_mistakes_caught(issues, truth)
-    print(f"\nThe test reports contain {planted} planted mistakes; the checks flagged {caught} of them.")
+    warnings = [i for i in issues if i.severity == "warning"]
+    notes = [i for i in issues if i.severity == "note"]
+    print(f"Warnings: the numbers contradict each other, a person should look ({len(warnings)})")
+    for i in warnings:
+        print(f"  {i.report_id}  {i.rule:20}  {i.message}")
+    if not warnings:
+        print("  none")
+    print(f"\nNotes: common in real reports, usually harmless ({len(notes)})")
+    for i in notes:
+        print(f"  {i.report_id}  {i.rule:20}  {i.message}")
+    caught, planted = evaluate.planted_mistakes_caught(warnings, truth)
+    if planted:
+        print(f"\nThe test reports contain {planted} planted mistakes; the warnings flagged {caught} of them.")
 
 
 def cmd_portfolio(args) -> None:
