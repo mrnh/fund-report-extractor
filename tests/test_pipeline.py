@@ -1,0 +1,67 @@
+from fundreport import evaluate, store, validate
+from fundreport.extractors.base import Extraction
+from fundreport.extractors.rules import extract
+from fundreport.fields import FIELD_NAMES
+
+
+def _from_truth(t, extractor="perfect"):
+    return Extraction(
+        report_id=t["report_id"],
+        extractor=extractor,
+        fund_name=t["fund_name"],
+        quarter_end=t["quarter_end"],
+        currency=t["currency"],
+        values=dict(t["figures"]),
+        pages=dict(t["pages"]),
+    )
+
+
+def test_checks_catch_every_planted_mistake_with_perfect_extraction(truth_file):
+    perfect = [_from_truth(t) for t in truth_file]
+    issues = validate.check_all(perfect)
+    caught, planted = evaluate.planted_mistakes_caught(issues, truth_file)
+    assert planted == 4 and caught == 4
+    # ...and raise no false alarms on the clean reports.
+    flagged = {i.report_id for i in issues}
+    assert flagged == {t["report_id"] for t in truth_file if t["planted_mistakes"]}
+
+
+def test_quarter_on_quarter_check():
+    a = Extraction("R1", "x", "F", "2026-03-31", "EUR", {"paid_in": 10.0, "distributions": 2.0})
+    b = Extraction("R2", "x", "F", "2026-06-30", "EUR", {"paid_in": 9.0, "distributions": 2.0})
+    rules_hit = {i.rule for i in validate.check_quarter_on_quarter(a, b)}
+    assert rules_hit == {"paid_in_decreased"}
+
+
+def test_perfect_extraction_scores_100_percent(truth_file):
+    s = evaluate.score("perfect", [_from_truth(t) for t in truth_file], truth_file)
+    assert s.right == s.total == 16 * len(FIELD_NAMES)
+
+
+def test_compare_counts_and_significance(dataset, truth_file):
+    out, _ = dataset
+    perfect = [_from_truth(t) for t in truth_file]
+    rule_based = [extract(out / t["file"], t["report_id"]) for t in truth_file]
+    c = evaluate.compare("rules", rule_based, "perfect", perfect, truth_file)
+    assert c.only_a == 0 and c.both_wrong == 0
+    assert c.both_right == 48 and c.only_b == 80
+    assert c.p_value < 0.001
+    assert "reliably better" in c.explain()
+
+
+def test_compare_identical_extractors_has_nothing_to_test(truth_file):
+    perfect = [_from_truth(t) for t in truth_file]
+    c = evaluate.compare("a", perfect, "b", perfect, truth_file)
+    assert "never disagree" in c.explain()
+
+
+def test_store_round_trip(tmp_path, truth_file):
+    exs = [_from_truth(t, "rules") for t in truth_file]
+    issues = validate.check_all(exs)
+    con = store.connect(tmp_path / "p.db")
+    store.save(con, "rules", exs, issues)
+    store.save(con, "rules", exs, issues)  # saving twice replaces, not duplicates
+    assert con.execute("SELECT COUNT(*) FROM figures").fetchone()[0] == 16 * len(FIELD_NAMES)
+    rows = store.portfolio(con, "rules")
+    assert len(rows) == 8  # one latest row per fund
+    assert all(r["quarter_end"] == "2026-06-30" for r in rows)

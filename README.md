@@ -1,0 +1,140 @@
+# fund-report-extractor
+
+**Turns fund managers' quarterly PDF reports into a checked table of numbers, using Claude, and measures how much you can trust the result.**
+
+Investors in private equity and venture capital funds receive a quarterly report from every fund they are in. Each fund manager (the "GP", general partner) uses their own layout, wording and sometimes language. Someone then copies the key figures by hand into a spreadsheet or portfolio system. That is slow, boring and error-prone.
+
+This project automates that step and answers the question that matters before anyone relies on it: **how often is the AI actually right?**
+
+## What it does, in five steps
+
+1. **Creates realistic test reports.** 16 fictional reports for 8 fictional funds, in three different layouts: a clean English table, an English letter with the numbers written into sentences, and a German report with German number format (1.234,5). A few reports contain a deliberate mistake, as real reports sometimes do.
+2. **Reads the reports.** Either with Claude, which receives each PDF and returns the figures in a fixed format with the page each figure came from, or with a simple rule-based script for comparison ("how we would have done it before AI").
+3. **Checks the numbers.** Do they add up? For example, the multiple an investor has earned must equal what they got back plus what is left, divided by what they paid in. Anything that does not add up is flagged for a person to look at.
+4. **Stores everything** in a small database and shows a portfolio overview: one line per fund with its latest figures and any open checks.
+5. **Measures accuracy and compares methods.** Every extracted figure is compared with the answer key. When two methods are compared, a statistical test says whether the difference is real or could just be luck.
+
+All data is synthetic. No real fund or investor data is used anywhere.
+
+## Try it in two minutes (no API key needed)
+
+```sh
+git clone https://github.com/mrnh/fund-report-extractor
+cd fund-report-extractor
+pip install -e .
+fundreport demo
+```
+
+The demo runs the whole pipeline with the rule-based reader. Shortened output:
+
+```
+rules: 48 of 128 figures right (38%)
+  german     layout: 0 of 32
+  narrative  layout: 0 of 48
+  table      layout: 48 of 48
+
+R02  tvpi_mismatch      TVPI should be (distributions + NAV) / paid-in = 1.56, report says 1.85
+R14  unfunded_mismatch  Unfunded should be commitment minus paid-in (7.3), report says 9.3
+...
+The test reports contain 4 planted mistakes; the checks flagged 2 of them.
+```
+
+The rule-based reader is perfect on the one layout it was written for and useless on the other two. That is the typical weakness of classic automation, and the reason to try an AI model.
+
+You can open the generated PDFs in [`samples/reports/`](samples/reports/) to see what the reports look like.
+
+## Run it with Claude
+
+You need an [Anthropic API key](https://console.anthropic.com/). Reading all 16 reports should cost around a dollar or less (a rough estimate; check your usage in the Anthropic Console).
+
+```sh
+export ANTHROPIC_API_KEY=...
+fundreport generate
+fundreport extract claude-v2        # read all reports with Claude
+fundreport score claude-v2          # how many figures are right?
+fundreport checks claude-v2         # which numbers don't add up?
+fundreport portfolio claude-v2      # one line per fund
+fundreport extract rules
+fundreport compare rules claude-v2  # is Claude reliably better?
+```
+
+There are two prompt versions: `claude-v1` is a one-line instruction, `claude-v2` explains the rules (German number format, copy what is printed, never guess). `fundreport compare claude-v1 claude-v2` shows whether the extra instructions make a measurable difference.
+
+## How to read the results
+
+**Accuracy** is simply the share of figures read correctly. There are 16 reports with 8 figures each, so 128 figures in total. A figure counts as correct only if it was found and matches the printed number (allowing for rounding).
+
+**"Is the difference real?"** Suppose method A gets 120 of 128 right and method B gets 115. Is A better, or did it just get lucky on this particular set of reports? To answer this, the tool looks only at the figures where the two methods disagree, where exactly one of them is right:
+
+- If both methods were equally good, those disagreements should split roughly evenly, like flipping a coin.
+- If one method wins almost all of them, that is very unlikely to be chance.
+
+The tool reports this as a probability. "Less than 0.1%" means a split this uneven would almost never happen between two equally good methods, so the difference is real. Above 5%, the test set is too small to tell, and more reports would be needed.
+
+The statistical method is called [McNemar's test](https://en.wikipedia.org/wiki/McNemar%27s_test). It is computed by [rigor](https://github.com/mrnh/rigor), a separate open-source library I wrote so that AI agents use calculated statistics instead of numbers recalled from memory.
+
+## The checks, in plain words
+
+| Check | What it means |
+|---|---|
+| Unfunded = commitment minus paid-in | What the fund can still ask for must equal what was promised minus what was already paid. |
+| TVPI = (distributions + NAV) / paid-in | TVPI says how much value the investor has per euro paid in: cash already received plus the current value of what is left. |
+| DPI = distributions / paid-in | DPI says how much cash has actually come back per euro paid in. |
+| Paid-in not above commitment | A fund cannot call more money than the investor promised. |
+| Cumulative figures never fall | Paid-in and distributions are running totals, so they can only go up from one quarter to the next. |
+| Missing figures | Every report should contain all eight figures. |
+
+A failed check does not tell you who made the mistake, the extractor or the fund manager. It tells you where a person should look, and the stored page number tells them where.
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| GP (general partner) | The firm that manages the fund and writes the report |
+| LP (limited partner) | The investor who receives the report |
+| Commitment | The total amount the investor promised to invest over the fund's life |
+| Paid-in capital | The part of the commitment the fund has already called |
+| Distributions | Cash the fund has paid back to the investor |
+| NAV (net asset value) | The current value of the investor's remaining stake |
+| TVPI, DPI | Multiples of paid-in capital (total value, and cash returned) |
+| Net IRR | The yearly return after fees, in percent |
+
+## How it is built
+
+```
+fundreport/
+  generate.py         synthetic reports and answer key
+  extractors/claude.py  Claude API: PDF in, fixed JSON out (structured outputs)
+  extractors/rules.py   rule-based baseline
+  validate.py         plausibility checks
+  store.py            SQLite database and portfolio view
+  evaluate.py         accuracy and the McNemar comparison (via rigor)
+  cli.py              the fundreport command
+tests/                runs without an API key (Claude is replaced by a fake client)
+```
+
+Design choices worth knowing:
+
+- **Fixed output format.** Claude must answer in a predefined JSON structure, so results never need text parsing and every report yields the same eight fields.
+- **"Found" instead of guessing.** For each figure Claude states whether it found it. Missing figures stay empty rather than being invented.
+- **Copy, don't correct.** The prompt tells Claude to copy printed numbers even if they look wrong. Correcting is the job of the checks, where it is visible and traceable.
+- **Page references** for every figure, so a reviewer can verify a number in seconds.
+- **Model:** `claude-opus-5-5` with adaptive thinking; refused requests fall back to another model automatically.
+
+## Limitations
+
+- The test set is small (16 reports) and synthetic. Real reports are messier: scanned pages, multiple funds per document, different reporting dates.
+- The 128 figures are not fully independent, since figures from the same report tend to be right or wrong together. The significance test treats them as independent, so its result is somewhat optimistic.
+- The rule-based baseline is deliberately simple.
+
+## Using this with real data
+
+Real investor data is confidential. Before using a setup like this on real reports: check the data processing terms with the AI provider, keep a person in the loop for every flagged number, and log what was extracted from which document.
+
+## Built with Claude Code
+
+This project was built with [Claude Code](https://claude.com/claude-code). Commits made with Claude are marked as co-authored.
+
+## License
+
+[MIT](LICENSE)

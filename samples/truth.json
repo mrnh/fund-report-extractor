@@ -1,0 +1,474 @@
+[
+  {
+    "report_id": "R01",
+    "file": "reports/R01_northbridge-growth-partners-iii_2026-03-31.pdf",
+    "layout": "table",
+    "fund_name": "Northbridge Growth Partners III",
+    "quarter_end": "2026-03-31",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 25.0,
+      "paid_in": 19.4,
+      "unfunded": 5.6,
+      "distributions": 17.6,
+      "nav": 12.5,
+      "tvpi": 1.55,
+      "dpi": 0.91,
+      "net_irr": 9.9
+    },
+    "pages": {
+      "commitment": 2,
+      "paid_in": 2,
+      "unfunded": 2,
+      "distributions": 2,
+      "nav": 2,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R02",
+    "file": "reports/R02_northbridge-growth-partners-iii_2026-06-30.pdf",
+    "layout": "table",
+    "fund_name": "Northbridge Growth Partners III",
+    "quarter_end": "2026-06-30",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 25.0,
+      "paid_in": 19.4,
+      "unfunded": 5.6,
+      "distributions": 18.1,
+      "nav": 12.1,
+      "tvpi": 1.85,
+      "dpi": 0.93,
+      "net_irr": 9.7
+    },
+    "pages": {
+      "commitment": 2,
+      "paid_in": 2,
+      "unfunded": 2,
+      "distributions": 2,
+      "nav": 2,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": [
+      "tvpi_mismatch"
+    ]
+  },
+  {
+    "report_id": "R03",
+    "file": "reports/R03_alder-ventures-fund-ii_2026-03-31.pdf",
+    "layout": "narrative",
+    "fund_name": "Alder Ventures Fund II",
+    "quarter_end": "2026-03-31",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 50.0,
+      "paid_in": 39.8,
+      "unfunded": 10.2,
+      "distributions": 54.2,
+      "nav": 32.8,
+      "tvpi": 2.19,
+      "dpi": 1.36,
+      "net_irr": 14.1
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R04",
+    "file": "reports/R04_alder-ventures-fund-ii_2026-06-30.pdf",
+    "layout": "narrative",
+    "fund_name": "Alder Ventures Fund II",
+    "quarter_end": "2026-06-30",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 50.0,
+      "paid_in": 39.8,
+      "unfunded": 10.2,
+      "distributions": 56.9,
+      "nav": 32.1,
+      "tvpi": 2.24,
+      "dpi": 1.43,
+      "net_irr": 14.2
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R05",
+    "file": "reports/R05_kestrel-buyout-fund-iv_2026-03-31.pdf",
+    "layout": "german",
+    "fund_name": "Kestrel Buyout Fund IV",
+    "quarter_end": "2026-03-31",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 20.0,
+      "paid_in": 15.8,
+      "unfunded": 4.2,
+      "distributions": 9.4,
+      "nav": 16.5,
+      "tvpi": 1.63,
+      "dpi": 0.59,
+      "net_irr": 14.5
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R06",
+    "file": "reports/R06_kestrel-buyout-fund-iv_2026-06-30.pdf",
+    "layout": "german",
+    "fund_name": "Kestrel Buyout Fund IV",
+    "quarter_end": "2026-06-30",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 20.0,
+      "paid_in": 15.8,
+      "unfunded": 4.2,
+      "distributions": 9.8,
+      "nav": 16.2,
+      "tvpi": 1.64,
+      "dpi": 0.62,
+      "net_irr": 13.9
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R07",
+    "file": "reports/R07_hanseatic-mid-cap-fund-i_2026-03-31.pdf",
+    "layout": "table",
+    "fund_name": "Hanseatic Mid-Cap Fund I",
+    "quarter_end": "2026-03-31",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 30.0,
+      "paid_in": 22.8,
+      "unfunded": 7.2,
+      "distributions": 10.8,
+      "nav": 19.8,
+      "tvpi": 1.34,
+      "dpi": 0.47,
+      "net_irr": 8.5
+    },
+    "pages": {
+      "commitment": 2,
+      "paid_in": 2,
+      "unfunded": 2,
+      "distributions": 2,
+      "nav": 2,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R08",
+    "file": "reports/R08_hanseatic-mid-cap-fund-i_2026-06-30.pdf",
+    "layout": "table",
+    "fund_name": "Hanseatic Mid-Cap Fund I",
+    "quarter_end": "2026-06-30",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 30.0,
+      "paid_in": 22.8,
+      "unfunded": 7.2,
+      "distributions": 11.5,
+      "nav": 20.1,
+      "tvpi": 1.38,
+      "dpi": 0.5,
+      "net_irr": 8.9
+    },
+    "pages": {
+      "commitment": 2,
+      "paid_in": 2,
+      "unfunded": 2,
+      "distributions": 2,
+      "nav": 2,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R09",
+    "file": "reports/R09_polaris-tech-opportunities-ii_2026-03-31.pdf",
+    "layout": "narrative",
+    "fund_name": "Polaris Tech Opportunities II",
+    "quarter_end": "2026-03-31",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 10.0,
+      "paid_in": 7.8,
+      "unfunded": 5.2,
+      "distributions": 9.8,
+      "nav": 7.3,
+      "tvpi": 2.2,
+      "dpi": 1.26,
+      "net_irr": 16.0
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": [
+      "unfunded_mismatch"
+    ]
+  },
+  {
+    "report_id": "R10",
+    "file": "reports/R10_polaris-tech-opportunities-ii_2026-06-30.pdf",
+    "layout": "narrative",
+    "fund_name": "Polaris Tech Opportunities II",
+    "quarter_end": "2026-06-30",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 10.0,
+      "paid_in": 7.8,
+      "unfunded": 2.2,
+      "distributions": 10.0,
+      "nav": 7.4,
+      "tvpi": 2.23,
+      "dpi": 1.29,
+      "net_irr": 16.0
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R11",
+    "file": "reports/R11_silverline-infrastructure-fund_2026-03-31.pdf",
+    "layout": "german",
+    "fund_name": "Silverline Infrastructure Fund",
+    "quarter_end": "2026-03-31",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 10.0,
+      "paid_in": 7.4,
+      "unfunded": 2.6,
+      "distributions": 6.5,
+      "nav": 5.8,
+      "tvpi": 1.66,
+      "dpi": 0.87,
+      "net_irr": 13.6
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R12",
+    "file": "reports/R12_silverline-infrastructure-fund_2026-06-30.pdf",
+    "layout": "german",
+    "fund_name": "Silverline Infrastructure Fund",
+    "quarter_end": "2026-06-30",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 10.0,
+      "paid_in": 7.4,
+      "unfunded": 2.6,
+      "distributions": 6.8,
+      "nav": 5.5,
+      "tvpi": 1.81,
+      "dpi": 0.91,
+      "net_irr": 13.3
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": [
+      "tvpi_mismatch"
+    ]
+  },
+  {
+    "report_id": "R13",
+    "file": "reports/R13_meridian-healthcare-partners_2026-03-31.pdf",
+    "layout": "table",
+    "fund_name": "Meridian Healthcare Partners",
+    "quarter_end": "2026-03-31",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 30.0,
+      "paid_in": 22.7,
+      "unfunded": 7.3,
+      "distributions": 23.5,
+      "nav": 12.2,
+      "tvpi": 1.57,
+      "dpi": 1.04,
+      "net_irr": 9.8
+    },
+    "pages": {
+      "commitment": 2,
+      "paid_in": 2,
+      "unfunded": 2,
+      "distributions": 2,
+      "nav": 2,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R14",
+    "file": "reports/R14_meridian-healthcare-partners_2026-06-30.pdf",
+    "layout": "table",
+    "fund_name": "Meridian Healthcare Partners",
+    "quarter_end": "2026-06-30",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 30.0,
+      "paid_in": 22.7,
+      "unfunded": 9.3,
+      "distributions": 24.0,
+      "nav": 11.7,
+      "tvpi": 1.57,
+      "dpi": 1.06,
+      "net_irr": 9.6
+    },
+    "pages": {
+      "commitment": 2,
+      "paid_in": 2,
+      "unfunded": 2,
+      "distributions": 2,
+      "nav": 2,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": [
+      "unfunded_mismatch"
+    ]
+  },
+  {
+    "report_id": "R15",
+    "file": "reports/R15_fjord-secondary-fund-iii_2026-03-31.pdf",
+    "layout": "narrative",
+    "fund_name": "Fjord Secondary Fund III",
+    "quarter_end": "2026-03-31",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 50.0,
+      "paid_in": 43.1,
+      "unfunded": 6.9,
+      "distributions": 33.2,
+      "nav": 42.5,
+      "tvpi": 1.76,
+      "dpi": 0.77,
+      "net_irr": 13.8
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  },
+  {
+    "report_id": "R16",
+    "file": "reports/R16_fjord-secondary-fund-iii_2026-06-30.pdf",
+    "layout": "narrative",
+    "fund_name": "Fjord Secondary Fund III",
+    "quarter_end": "2026-06-30",
+    "currency": "EUR",
+    "figures": {
+      "commitment": 50.0,
+      "paid_in": 43.1,
+      "unfunded": 6.9,
+      "distributions": 34.1,
+      "nav": 41.6,
+      "tvpi": 1.76,
+      "dpi": 0.79,
+      "net_irr": 13.4
+    },
+    "pages": {
+      "commitment": 1,
+      "paid_in": 1,
+      "unfunded": 1,
+      "distributions": 1,
+      "nav": 1,
+      "tvpi": 2,
+      "dpi": 2,
+      "net_irr": 2
+    },
+    "planted_mistakes": []
+  }
+]
