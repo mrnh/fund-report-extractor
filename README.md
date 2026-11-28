@@ -78,6 +78,32 @@ Claude also copied the four deliberately wrong numbers as printed instead of sil
 
 **What this does and does not show.** It shows that Claude handles different layouts, wording and number formats where a fixed script fails completely. It does not show that Claude is 100% accurate on real reports. These test reports are clean, computer-generated PDFs with one fund each and no distracting numbers. Real reports are much harder: scanned pages, several funds and share classes per document, prior-quarter columns next to current ones, footnotes and restatements. A realistic accuracy figure needs a harder test set, ideally real reports checked by hand. Until then, every extracted number should be reviewed by a person before it is used.
 
+## Test on real, public reports
+
+Synthetic reports are too easy, so there is a second test set made of real documents that pension funds and an investment foundation publish:
+
+| Source | Language | What makes it hard |
+|---|---|---|
+| Washington State Investment Board | English | 7 pages, hundreds of funds, full dollar amounts, negative numbers in brackets, "Fund XII" next to "Fund XIII" |
+| Oregon Public Employees Retirement Fund | English | Many similar fund names (Apollo VI, VII, VIII, IX), "n.m." instead of a number, blank cells |
+| Suffolk County Council Pension Fund | English | Unusual column order, a negative NAV, printed multiples that do not match the printed amounts |
+| Zürich Anlagestiftung (3 factsheets) | German | German number format, current quarter printed right next to the previous quarter |
+
+There are 17 test cases (one fund each) with 136 figures. 107 of them are printed in the reports. For the other 29 (for example DPI, which most of these reports don't show), the only correct answer is "not found". Inventing or calculating a value counts as wrong.
+
+The answer key is in [public/ANSWER_KEY.md](public/ANSWER_KEY.md). Every value was read from the report and then checked by a script against the PDF text. The PDFs themselves are not stored here. [public/fetch.sh](public/fetch.sh) downloads them from the publishers.
+
+```sh
+public/fetch.sh
+fundreport --data public extract claude-v2
+fundreport --data public score claude-v2
+fundreport --data public checks claude-v2
+```
+
+I also looked for press articles that quote these figures, as an independent cross-check. I found none: newspapers rarely report figures for individual funds from these tables. The answer key therefore relies on the documents alone.
+
+Results: *to be added after the first run.*
+
 ## How to read the results
 
 **Accuracy** is simply the share of figures read correctly. There are 16 reports with 8 figures each, so 128 figures in total. A figure counts as correct only if it was found and matches the printed number (allowing for rounding).
@@ -141,7 +167,8 @@ Design choices worth knowing:
 
 ## Limitations
 
-- The test set is small (16 reports), synthetic and easy. A perfect score on it says little about real reports (see Results so far).
+- The synthetic test set is small (16 reports) and easy. A perfect score on it says little about real reports (see Results so far).
+- The real-data test set is also small (17 funds from 6 documents) and contains only digital PDFs, no scanned pages.
 - The 128 figures are not fully independent, since figures from the same report tend to be right or wrong together. The significance test treats them as independent, so its result is somewhat optimistic.
 - The rule-based baseline is deliberately simple.
 

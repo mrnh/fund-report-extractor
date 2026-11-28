@@ -97,3 +97,13 @@ def test_schema_requires_every_field():
 @pytest.mark.parametrize("version", ["v1", "v2"])
 def test_prompts_exist(version):
     assert claude.PROMPTS[version]
+
+
+def test_claude_asks_for_one_fund_and_caches_the_document(tmp_path):
+    pdf = tmp_path / "r.pdf"
+    pdf.write_bytes(b"%PDF-1.4 fake")
+    client = FakeClient(_fake_response(_all_found()))
+    claude.extract(pdf, "P01", "v2", client=client, fund="Advent International GPE VII-B, L.P.")
+    content = client.requests[0]["messages"][0]["content"]
+    assert content[0]["cache_control"] == {"type": "ephemeral"}
+    assert "Advent International GPE VII-B, L.P." in content[1]["text"]

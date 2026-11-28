@@ -45,19 +45,19 @@ def cmd_extract(args) -> None:
     if args.extractor == "rules":
         from .extractors import rules
 
-        def run(path, rid):
+        def run(path, rid, fund=None):
             return rules.extract(path, rid)
     else:
         from .extractors import claude
 
         version = args.extractor.split("-", 1)[1]
 
-        def run(path, rid):
-            return claude.extract(path, rid, prompt_version=version)
+        def run(path, rid, fund=None):
+            return claude.extract(path, rid, prompt_version=version, fund=fund)
 
     results = []
     for t in truth:
-        ex = run(args.data / t["file"], t["report_id"])
+        ex = run(args.data / t["file"], t["report_id"], t.get("fund"))
         found = sum(v is not None for v in ex.values.values())
         note = f"  ERROR: {ex.error}" if ex.error else ""
         print(f"{t['report_id']}  {found}/8 figures found{note}")
@@ -105,8 +105,12 @@ def cmd_score(args) -> None:
     extractions = _load_extractions(args.data, args.extractor)
     s = evaluate.score(args.extractor, extractions, truth)
     print(f"{args.extractor}: {s.right} of {s.total} figures right ({s.share:.0%})")
+    (pr, pt), (ar, at) = evaluate.split_by_printed(extractions, truth)
+    if at:
+        print(f"  printed figures read correctly:        {pr} of {pt}")
+        print(f"  missing figures correctly left empty:  {ar} of {at}")
     for layout, (right, total) in sorted(evaluate.score_by_layout(extractions, truth).items()):
-        print(f"  {layout:10} layout: {right} of {total}")
+        print(f"  {layout:10} {right} of {total}")
 
 
 def cmd_compare(args) -> None:

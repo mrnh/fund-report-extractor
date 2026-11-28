@@ -1,7 +1,8 @@
 """Score extractors against the answer key and compare two of them.
 
 Scoring: a figure counts as right when the extractor found it and its value
-matches the printed value (allowing only for rounding).
+matches the printed value (allowing only for rounding). When the answer key
+says a figure is not printed, the only right answer is "not found".
 
 Comparing: when two extractors read the same figures, the interesting cases
 are the figures where exactly one of them is right. McNemar's test (from the
@@ -26,7 +27,12 @@ def correctness(extractions: list[Extraction], truth: list[dict]) -> dict[tuple[
         ex = by_id.get(t["report_id"])
         for f in FIELD_NAMES:
             value = ex.values.get(f) if ex else None
-            out[(t["report_id"], f)] = value is not None and is_close(f, value, t["figures"][f])
+            expected = t["figures"][f]
+            if expected is None:
+                # Not printed in the report: correct means "not found", not a guess.
+                out[(t["report_id"], f)] = value is None
+            else:
+                out[(t["report_id"], f)] = value is not None and is_close(f, value, expected)
     return out
 
 
@@ -44,6 +50,15 @@ class Score:
 def score(name: str, extractions: list[Extraction], truth: list[dict]) -> Score:
     c = correctness(extractions, truth)
     return Score(name, sum(c.values()), len(c))
+
+
+def split_by_printed(extractions: list[Extraction], truth: list[dict]) -> tuple[tuple[int, int], tuple[int, int]]:
+    """(right, total) for printed figures, and for figures the report does not print."""
+    c = correctness(extractions, truth)
+    expected = {(t["report_id"], f): t["figures"][f] for t in truth for f in FIELD_NAMES}
+    printed = [ok for k, ok in c.items() if expected[k] is not None]
+    absent = [ok for k, ok in c.items() if expected[k] is None]
+    return (sum(printed), len(printed)), (sum(absent), len(absent))
 
 
 def score_by_layout(extractions: list[Extraction], truth: list[dict]) -> dict[str, tuple[int, int]]:

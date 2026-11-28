@@ -24,14 +24,17 @@ MODEL = "claude-opus-5-5"
 PROMPTS = {
     "v1": "Extract the key fund figures from this GP quarterly report.",
     "v2": (
-        "You read quarterly reports that private equity and venture capital fund managers (GPs) send "
-        "to their investors. Extract the figures exactly as printed in the report.\n\n"
+        "You read private equity and venture capital fund reports: quarterly reports that fund managers "
+        "(GPs) send to their investors, and portfolio reports in which investors list their funds. "
+        "Extract the figures exactly as printed in the report.\n\n"
         "Rules:\n"
         "- Money amounts: give them in millions of the report's currency, as a plain number.\n"
         "- Reports may use German number format: '1.234,5' means 1234.5.\n"
         "- Use the cumulative (inception-to-date) figures for this investor.\n"
         "- Copy what is printed. Do not recalculate or correct a figure, even if it looks wrong.\n"
-        "- If a figure is not in the report, set found to false and value to 0. Never guess.\n"
+        "- If a figure is not printed, set found to false and value to 0. Never guess and never calculate it "
+        "from other figures.\n"
+        "- A dash (-) in a numeric table column means zero: set found to true and value to 0.\n"
         "- page is the PDF page the figure is printed on, counting from 1.\n"
         "- TVPI and DPI are multiples (e.g. 1.45). Net IRR is in percent (e.g. 12.3).\n"
         "- quarter_end is the reporting date in YYYY-MM-DD format.\n\n"
@@ -72,7 +75,11 @@ class RefusedError(RuntimeError):
     pass
 
 
-def build_request(pdf_bytes: bytes, prompt_version: str) -> dict:
+def build_request(pdf_bytes: bytes, prompt_version: str, fund: str | None = None) -> dict:
+    question = "Extract the figures from this report."
+    if fund:
+        # Portfolio reports list many funds; ask for one row only.
+        question = f"This document lists several funds. Extract the figures for this fund only: {fund}"
     return {
         "model": MODEL,
         "max_tokens": 16000,
@@ -97,8 +104,10 @@ def build_request(pdf_bytes: bytes, prompt_version: str) -> dict:
                             "media_type": "application/pdf",
                             "data": base64.standard_b64encode(pdf_bytes).decode("ascii"),
                         },
+                        # Cache the document: several funds are read from the same PDF.
+                        "cache_control": {"type": "ephemeral"},
                     },
-                    {"type": "text", "text": "Extract the figures from this report."},
+                    {"type": "text", "text": question},
                 ],
             }
         ],
@@ -126,10 +135,10 @@ def parse_response(response, report_id: str, extractor: str) -> Extraction:
     return result
 
 
-def extract(pdf_path: Path, report_id: str, prompt_version: str = "v2", client=None) -> Extraction:
+def extract(pdf_path: Path, report_id: str, prompt_version: str = "v2", client=None, fund: str | None = None) -> Extraction:
     client = client or anthropic.Anthropic()
     extractor = f"claude-{prompt_version}"
-    request = build_request(Path(pdf_path).read_bytes(), prompt_version)
+    request = build_request(Path(pdf_path).read_bytes(), prompt_version, fund)
     try:
         response = client.beta.messages.create(**request)
         return parse_response(response, report_id, extractor)

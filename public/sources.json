@@ -1,0 +1,50 @@
+[
+  {
+    "file": "reports/wsib_2025q1.pdf",
+    "publisher": "Washington State Investment Board (prepared by Hamilton Lane)",
+    "as_of": "2025-03-31",
+    "language": "English",
+    "url": "https://www.sib.wa.gov/docs/reports/quarterly/ir033125.pdf",
+    "units": "US dollars"
+  },
+  {
+    "file": "reports/oregon_2025q2.pdf",
+    "publisher": "Oregon Public Employees Retirement Fund",
+    "as_of": "2025-06-30",
+    "language": "English",
+    "url": "https://www.oregon.gov/treasury/invested-for-oregon/Documents/Invested-for-OR-Performance-and-Holdings/2025/OPERF_Private_Equity_Portfolio_-_Quarter_2_2025.pdf",
+    "units": "US dollars in millions"
+  },
+  {
+    "file": "reports/suffolk_foi.pdf",
+    "publisher": "Suffolk County Council Pension Fund (freedom of information response 26840)",
+    "as_of": "2025-09-30",
+    "language": "English",
+    "url": "https://www.suffolk.gov.uk/asset-library/councillor-assets/foi-responses/26840-Private-equity-venture-capital-funds.pdf",
+    "units": "millions, currency not stated"
+  },
+  {
+    "file": "reports/zurich_ast_pe_de.pdf",
+    "publisher": "Zürich Anlagestiftung, factsheet Private Equity I",
+    "as_of": "2025-03-31",
+    "language": "German",
+    "url": "https://www.zurichinvest.ch/-/media/zurich-invest-ag/factsheets-and-reports/fs_ast_pe.pdf?sc_lang=de",
+    "units": "Mio. USD"
+  },
+  {
+    "file": "reports/zurich_ast_pe2_de.pdf",
+    "publisher": "Zürich Anlagestiftung, factsheet Private Equity II",
+    "as_of": "2025-03-31",
+    "language": "German",
+    "url": "https://www.zurichinvest.ch/-/media/zurich-invest-ag/factsheets-and-reports/fs_ast_pe_ii.pdf?sc_lang=de",
+    "units": "Mio. USD"
+  },
+  {
+    "file": "reports/zurich_ast_pe3_de.pdf",
+    "publisher": "Zürich Anlagestiftung, factsheet Private Equity III",
+    "as_of": "2025-03-31",
+    "language": "German",
+    "url": "https://www.zurichinvest.ch/-/media/zurich-invest-ag/factsheets-and-reports/fs_ast_pe_iii.pdf?sc_lang=de",
+    "units": "Mio. USD"
+  }
+]

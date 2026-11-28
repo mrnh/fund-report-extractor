@@ -6,3 +6,6 @@ venv/
 data/
 *.db
 .env
+public/reports/
+public/extractions/
+public/portfolio.db

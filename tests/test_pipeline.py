@@ -65,3 +65,11 @@ def test_store_round_trip(tmp_path, truth_file):
     rows = store.portfolio(con, "rules")
     assert len(rows) == 8  # one latest row per fund
     assert all(r["quarter_end"] == "2026-06-30" for r in rows)
+
+
+def test_not_printed_figures_must_come_back_as_not_found():
+    truth = [{"report_id": "P1", "layout": "x", "figures": {f: 1.0 for f in FIELD_NAMES} | {"dpi": None}}]
+    guessed = Extraction("P1", "x", values={f: 1.0 for f in FIELD_NAMES})
+    honest = Extraction("P1", "x", values={f: 1.0 for f in FIELD_NAMES} | {"dpi": None})
+    assert evaluate.correctness([guessed], truth)[("P1", "dpi")] is False
+    assert evaluate.correctness([honest], truth)[("P1", "dpi")] is True
