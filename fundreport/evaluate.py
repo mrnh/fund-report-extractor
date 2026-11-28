@@ -52,13 +52,45 @@ def score(name: str, extractions: list[Extraction], truth: list[dict]) -> Score:
     return Score(name, sum(c.values()), len(c))
 
 
-def split_by_printed(extractions: list[Extraction], truth: list[dict]) -> tuple[tuple[int, int], tuple[int, int]]:
-    """(right, total) for printed figures, and for figures the report does not print."""
-    c = correctness(extractions, truth)
-    expected = {(t["report_id"], f): t["figures"][f] for t in truth for f in FIELD_NAMES}
-    printed = [ok for k, ok in c.items() if expected[k] is not None]
-    absent = [ok for k, ok in c.items() if expected[k] is None]
-    return (sum(printed), len(printed)), (sum(absent), len(absent))
+@dataclass
+class Breakdown:
+    """Every figure falls into exactly one of these five boxes."""
+
+    correct: int = 0  # printed, and read with the right value
+    missed: int = 0  # printed, but the extractor said "not found" (false negative)
+    wrong_value: int = 0  # printed, but the extractor returned a different value
+    correctly_empty: int = 0  # not printed, and the extractor said "not found"
+    invented: int = 0  # not printed, but the extractor returned a value (false positive)
+
+    @property
+    def printed(self) -> int:
+        return self.correct + self.missed + self.wrong_value
+
+    @property
+    def not_printed(self) -> int:
+        return self.correctly_empty + self.invented
+
+
+def breakdown(extractions: list[Extraction], truth: list[dict]) -> Breakdown:
+    by_id = {e.report_id: e for e in extractions}
+    b = Breakdown()
+    for t in truth:
+        ex = by_id.get(t["report_id"])
+        for f in FIELD_NAMES:
+            value = ex.values.get(f) if ex else None
+            expected = t["figures"][f]
+            if expected is None:
+                if value is None:
+                    b.correctly_empty += 1
+                else:
+                    b.invented += 1
+            elif value is None:
+                b.missed += 1
+            elif is_close(f, value, expected):
+                b.correct += 1
+            else:
+                b.wrong_value += 1
+    return b
 
 
 def score_by_layout(extractions: list[Extraction], truth: list[dict]) -> dict[str, tuple[int, int]]:

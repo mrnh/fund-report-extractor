@@ -101,3 +101,14 @@ def test_old_database_gets_severity_column(tmp_path):
     con.close()
     con = store.connect(path)
     assert "severity" in [r[1] for r in con.execute("PRAGMA table_info(issues)")]
+
+
+def test_breakdown_puts_every_figure_in_one_box():
+    truth = [{"report_id": "P1", "layout": "x",
+              "figures": {"commitment": 10.0, "paid_in": 5.0, "unfunded": 5.0, "distributions": 1.0,
+                          "nav": 6.0, "tvpi": 1.4, "dpi": None, "net_irr": None}}]
+    ex = Extraction("P1", "x", values={"commitment": 10.0, "paid_in": None, "unfunded": 9.9, "distributions": 1.0,
+                                       "nav": 6.0, "tvpi": 1.4, "dpi": 0.2, "net_irr": None})
+    b = evaluate.breakdown([ex], truth)
+    assert (b.correct, b.missed, b.wrong_value, b.correctly_empty, b.invented) == (4, 1, 1, 1, 1)
+    assert b.printed + b.not_printed == len(FIELD_NAMES)

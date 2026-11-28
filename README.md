@@ -61,6 +61,24 @@ fundreport compare rules claude-v2  # is Claude reliably better?
 
 There are two prompt versions: `claude-v1` is a one-line instruction, `claude-v2` explains the rules (German number format, copy what is printed, never guess). `fundreport compare claude-v1 claude-v2` shows whether the extra instructions make a measurable difference.
 
+## Errors at a glance
+
+Every figure falls into exactly one row. "Printed" means the value appears in the report; "not printed" means the only right answer is "not found".
+
+| Outcome | Claude, real reports | Rule-based, real reports | Claude, synthetic | Rule-based, synthetic |
+|---|---|---|---|---|
+| Printed, read correctly | **107 of 107** | 0 of 107 | **128 of 128** | 48 of 128 |
+| Printed, but missed ("not found") | 0 | 107 | 0 | 80 |
+| Printed, but wrong value | 0 | 0 | 0 | 0 |
+| Not printed, correctly left empty | **29 of 29** | 29 of 29 | (none in this set) | (none in this set) |
+| Not printed, but a value was invented | 0 | 0 | (none in this set) | (none in this set) |
+
+In statistics terms, an invented value is a false positive (a "type I error") and a missed value is a false negative (a "type II error"); see [Type I and type II errors](https://en.wikipedia.org/wiki/Type_I_and_type_II_errors). A wrong value is both at once, since the right value is missed and a wrong one reported, so it gets its own row. The rule-based script's 29 "correctly left empty" mean little: it finds nothing in these reports at all.
+
+**Zero errors does not mean an error rate of zero.** With 0 errors in 107 printed figures, a standard rule of thumb ([rule of three](https://en.wikipedia.org/wiki/Rule_of_three_(statistics))) puts the true error rate below about 3 in 107, roughly 2.8%, with 95% confidence. For invented values (0 in 29) the bound is about 10%. More test cases would narrow both.
+
+`fundreport score <extractor>` prints this breakdown for any run.
+
 ## Results so far
 
 First live run, 28 November 2026, `claude-opus-5-5` with prompt v2, on the 16 synthetic reports:

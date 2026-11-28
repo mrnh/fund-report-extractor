@@ -113,12 +113,18 @@ def cmd_score(args) -> None:
     extractions = _load_extractions(args.data, args.extractor)
     s = evaluate.score(args.extractor, extractions, truth)
     print(f"{args.extractor}: {s.right} of {s.total} figures right ({s.share:.0%})")
-    (pr, pt), (ar, at) = evaluate.split_by_printed(extractions, truth)
-    if at:
-        print(f"  printed figures read correctly:        {pr} of {pt}")
-        print(f"  missing figures correctly left empty:  {ar} of {at}")
+    b = evaluate.breakdown(extractions, truth)
+    print(f"  printed in the report ({b.printed}):")
+    print(f"    read correctly                 {b.correct}")
+    print(f"    missed (said 'not found')      {b.missed}")
+    print(f"    wrong value                    {b.wrong_value}")
+    if b.not_printed:
+        print(f"  not printed in the report ({b.not_printed}):")
+        print(f"    correctly left empty           {b.correctly_empty}")
+        print(f"    invented a value               {b.invented}")
+    print("  by source:")
     for layout, (right, total) in sorted(evaluate.score_by_layout(extractions, truth).items()):
-        print(f"  {layout:10} {right} of {total}")
+        print(f"    {layout:10} {right} of {total}")
 
 
 def cmd_compare(args) -> None:
