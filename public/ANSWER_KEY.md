@@ -2,6 +2,8 @@
 
 Every value was read from the report itself and then checked by a script against the PDF text. Money amounts are in millions. "not printed" means the report has no value for that figure, so the only correct answer is "not found".
 
+Rows S1, S2, S3 and Z1 were additionally checked by hand against the PDFs on 28 November 2026.
+
 | Case | Report, page | Fund | Commitment | Paid-in | Unfunded | Distributions | NAV | TVPI | DPI | Net IRR % | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | W1 | wsib_2025q1.pdf, p. 2 | Advent International GPE VII-B, L.P. | 400 | 384.020122 | 16.00002 | 651.657497 | 41.619514 | 1.8 | not printed | 13.13 |  |
